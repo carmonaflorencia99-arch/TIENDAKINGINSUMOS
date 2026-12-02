@@ -6,7 +6,8 @@ import { productPrices } from "@/lib/display-prices";
 import { ProductCard } from "@/components/product-card";
 import { Carousel } from "@/components/carousel";
 import { Marquee } from "@/components/marquee";
-import { activeCampaign } from "@/lib/promo";
+import { activeCampaign, upcomingCampaign } from "@/lib/promo";
+import { CampaignCountdown } from "@/components/countdown";
 
 export const revalidate = 60;
 
@@ -20,7 +21,8 @@ export default async function Home() {
   const main = categories.filter((c) => c.parent_id == null);
   const [covers, instagram] = await Promise.all([getCategoryCovers(categories), getInstagramPosts(8)]);
   const official = officialBrands(brands);
-  const campaign = activeCampaign();
+  const live = activeCampaign();
+  const campaign = live ?? upcomingCampaign(); // banner también en las 48 h previas (cuenta regresiva)
 
   return (
     <>
@@ -38,7 +40,10 @@ export default async function Home() {
             <span className="mt-1 max-w-md text-[13px] text-paper/70">
               {campaign.summary}
             </span>
-            <span className="btn mt-4 bg-paper text-ink">Ver ofertas</span>
+            <span className="mt-4">
+              <CampaignCountdown campaign={campaign} />
+            </span>
+            <span className="btn mt-4 bg-paper text-ink">{live ? "Ver ofertas" : "Ver qué entra"}</span>
           </Link>
         </section>
       )}
@@ -73,8 +78,8 @@ export default async function Home() {
       </section>
 
       <Marquee
-        items={campaign ? [
-          ...campaign.marquee,
+        items={live ? [
+          ...live.marquee,
           `Distribuidores oficiales ${OFFICIAL_BRANDS_TEXT}`,
           "Envíos a domicilio",
         ] : [

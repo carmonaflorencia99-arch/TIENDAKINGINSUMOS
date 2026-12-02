@@ -98,3 +98,23 @@
 @media (prefers-reduced-motion: reduce) {
   .campaign-title, .campaign-title::before, .campaign-title::after { animation: none !important; }
 }
+
+/* Barra de campaña con cuenta regresiva: punto que late y un destello que la recorre */
+.campaign-bar { position: relative; overflow: hidden; }
+.campaign-bar::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, transparent 40%, rgba(246,206,63,0.18) 50%, transparent 60%, transparent 100%);
+  background-size: 250% 100%; animation: campaign-shine 4s ease-in-out infinite;
+}
+.campaign-dot {
+  width: 7px; height: 7px; border-radius: 9999px; background: #F6CE3F; display: inline-block;
+  box-shadow: 0 0 0 0 rgba(246,206,63,0.7); animation: campaign-dot 1.4s ease-out infinite;
+}
+@keyframes campaign-dot {
+  0% { box-shadow: 0 0 0 0 rgba(246,206,63,0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(246,206,63,0); }
+  100% { box-shadow: 0 0 0 0 rgba(246,206,63,0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campaign-bar::after, .campaign-dot { animation: none !important; }
+}

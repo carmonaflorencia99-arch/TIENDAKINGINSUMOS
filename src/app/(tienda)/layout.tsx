@@ -1,20 +1,16 @@
 import Link from "next/link";
 import { CartProvider } from "@/components/cart";
-import { AddedToast, AnnouncementBar, Header, WhatsAppFab } from "@/components/chrome";
+import { AddedToast, Header, WhatsAppFab } from "@/components/chrome";
+import { CampaignBar } from "@/components/countdown";
 import { getSettings } from "@/lib/catalog";
-import { activeCampaign } from "@/lib/promo";
 
 export const revalidate = 60;
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
-  const campaign = activeCampaign();
   return (
         <CartProvider>
-          <AnnouncementBar
-            text={campaign ? campaign.announcement : settings.announcement_text}
-            href={campaign?.path}
-          />
+          <CampaignBar fallback={settings.announcement_text} />
           <Header />
           <AddedToast />
           <main>{children}</main>

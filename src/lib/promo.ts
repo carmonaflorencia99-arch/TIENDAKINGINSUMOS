@@ -165,6 +165,14 @@ export const CYBER_WEEK: Campaign = {
 
 export const CAMPAIGNS: Campaign[] = [BLACK_FRIDAY, CYBER_WEEK];
 
+/** Horas antes del inicio en que se muestra la cuenta regresiva ("arranca en…"). */
+export const TEASER_HOURS = 48;
+
+/** La próxima campaña si arranca dentro de TEASER_HOURS (o null). */
+export function upcomingCampaign(now: number = Date.now()): Campaign | null {
+  return CAMPAIGNS.find((c) => now < c.starts && now >= c.starts - TEASER_HOURS * 3600_000) ?? null;
+}
+
 export function campaignActive(c: Campaign, now: number = Date.now()): boolean {
   return now >= c.starts && now < c.ends;
 }

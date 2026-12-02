@@ -4,6 +4,7 @@ import { productPrices } from "@/lib/display-prices";
 import { money } from "@/lib/format";
 import { campaignActive, type Campaign } from "@/lib/promo";
 import { ProductCard } from "@/components/product-card";
+import { CampaignCountdown } from "@/components/countdown";
 
 /** Página de ofertas de una campaña (Black Friday, Cyber Week…). */
 export async function CampaignPage({ campaign }: { campaign: Campaign }) {
@@ -27,6 +28,9 @@ export async function CampaignPage({ campaign }: { campaign: Campaign }) {
         <p className="mt-4 text-[22px] font-normal uppercase tracking-[4px] md:text-[28px]">
           Hasta <span className="text-gold">{campaign.maxPct}% OFF</span>
         </p>
+        <div className="mt-7">
+          <CampaignCountdown campaign={campaign} />
+        </div>
         {tiers.length > 0 && (
           <div className="mx-auto mt-7 grid max-w-md grid-cols-2 gap-3">
             {tiers.map((t) => (
