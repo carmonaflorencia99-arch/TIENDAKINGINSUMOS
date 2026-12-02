@@ -99,17 +99,18 @@ export function CampaignBar({ fallback }: { fallback: string | null }) {
 }
 
 /** Cuenta regresiva grande para el banner del inicio y la página de la campaña. */
-export function CampaignCountdown({ campaign }: { campaign: Campaign }) {
+export function CampaignCountdown({ starts, ends }: { starts: number; ends: number }) {
+  // Recibe solo las fechas: un objeto de campaña (con funciones) no se puede pasar a un componente de cliente
   const now = useNow();
   if (now == null) return <div className="h-[86px] md:h-[104px]" aria-hidden />;
-  const soon = now < campaign.starts;
-  if (now >= campaign.ends) return null;
+  const soon = now < starts;
+  if (now >= ends) return null;
   return (
     <div className="flex flex-col items-center gap-3">
       <span className="text-[11px] font-medium uppercase tracking-[3px] text-paper/70">
         {soon ? "Arranca en" : "Termina en"}
       </span>
-      <CountdownDigits target={soon ? campaign.starts : campaign.ends} size="lg" />
+      <CountdownDigits target={soon ? starts : ends} size="lg" />
     </div>
   );
 }

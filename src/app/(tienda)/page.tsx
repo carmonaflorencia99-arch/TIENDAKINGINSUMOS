@@ -41,7 +41,7 @@ export default async function Home() {
               {campaign.summary}
             </span>
             <span className="mt-4">
-              <CampaignCountdown campaign={campaign} />
+              <CampaignCountdown starts={campaign.starts} ends={campaign.ends} />
             </span>
             <span className="btn mt-4 bg-paper text-ink">{live ? "Ver ofertas" : "Ver qué entra"}</span>
           </Link>

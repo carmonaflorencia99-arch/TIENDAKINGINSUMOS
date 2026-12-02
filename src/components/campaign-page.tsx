@@ -29,7 +29,7 @@ export async function CampaignPage({ campaign }: { campaign: Campaign }) {
           Hasta <span className="text-gold">{campaign.maxPct}% OFF</span>
         </p>
         <div className="mt-7">
-          <CampaignCountdown campaign={campaign} />
+          <CampaignCountdown starts={campaign.starts} ends={campaign.ends} />
         </div>
         {tiers.length > 0 && (
           <div className="mx-auto mt-7 grid max-w-md grid-cols-2 gap-3">
