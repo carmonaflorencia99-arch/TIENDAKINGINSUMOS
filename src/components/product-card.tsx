@@ -1,3 +1,4 @@
+import { activeCampaign } from "@/lib/promo";
 import Link from "next/link";
 import { money } from "@/lib/format";
 import type { DisplayPrices } from "@/lib/display-prices";
@@ -38,7 +39,7 @@ export function ProductCard({ product, prices }: { product: Product; prices: Dis
         )}
         {prices && prices.promoPct > 0 && !outOfStock && (
           <span className="absolute left-0 top-0 bg-ink px-2.5 py-1 text-[10px] font-medium uppercase tracking-[2px] text-paper">
-            Black Friday <span className="text-gold">−{prices.promoPct}%</span>
+            {activeCampaign()?.name ?? "Oferta"} <span className="text-gold">−{prices.promoPct}%</span>
           </span>
         )}
         {outOfStock && (

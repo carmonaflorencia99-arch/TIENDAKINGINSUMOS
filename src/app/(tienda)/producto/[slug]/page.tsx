@@ -84,7 +84,7 @@ export default async function ProductPage({ params }: Props) {
           )}
           <p className="mt-2">
             {Object.values(prices).some((p) => p.promo != null)
-              ? "Solo envíos · Precio Black Friday con cualquier medio de pago (transferencia o tarjeta con link de pago / QR)."
+              ? "Solo envíos · Precio de oferta con cualquier medio de pago (transferencia o tarjeta con link de pago / QR)."
               : "Solo envíos · Transferencia 10% OFF o tarjeta con link de pago / QR."}
           </p>
         </div>

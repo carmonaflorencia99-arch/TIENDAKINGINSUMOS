@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blackFridayActive, promoPctFor, type PromoSubject } from "./promo";
+import { activeCampaign, BLACK_FRIDAY, campaignActive, cartTierPct, nextCartTier, promoPctFor, type PromoSubject } from "./promo";
 import { linePrice } from "./pricing";
 
 const VIERNES = Date.parse("2026-11-27T18:00:00-03:00");
@@ -13,10 +13,10 @@ const tecno = ["volumen-tecnologico", "extensiones-de-pestanas"];
 
 describe("Black Friday: fechas", () => {
   it("vale viernes 27 y sábado 28 (hora de Mendoza)", () => {
-    expect(blackFridayActive(VIERNES)).toBe(true);
-    expect(blackFridayActive(SABADO_NOCHE)).toBe(true);
-    expect(blackFridayActive(DOMINGO)).toBe(false);
-    expect(blackFridayActive(JUEVES)).toBe(false);
+    expect(campaignActive(BLACK_FRIDAY, VIERNES)).toBe(true);
+    expect(campaignActive(BLACK_FRIDAY, SABADO_NOCHE)).toBe(true);
+    expect(campaignActive(BLACK_FRIDAY, DOMINGO)).toBe(false);
+    expect(campaignActive(BLACK_FRIDAY, JUEVES)).toBe(false);
   });
   it("fuera de fecha no hay descuento", () => {
     expect(promoPctFor(s({ brandSlug: "the-lion-beauty", productName: "Kit lifting" }), DOMINGO)).toBe(0);
@@ -63,5 +63,50 @@ describe("precio con promo", () => {
     expect(linePrice(10000, 0, 15)).toBe(8500);
     expect(linePrice(10000, 10, 10)).toBe(9000);
     expect(linePrice(10000, 10, 0)).toBe(9000);
+  });
+});
+
+describe("Cyber Week (3 al 7 de diciembre)", () => {
+  const CW = Date.parse("2026-12-05T15:00:00-03:00");
+  const pct = (o: Partial<PromoSubject>) => promoPctFor(s(o), CW);
+  it("fechas", () => {
+    expect(activeCampaign(Date.parse("2026-12-02T23:59:00-03:00"))).toBeNull();
+    expect(activeCampaign(Date.parse("2026-12-03T00:00:00-03:00"))?.id).toBe("cyber-week");
+    expect(activeCampaign(Date.parse("2026-12-07T23:59:00-03:00"))?.id).toBe("cyber-week");
+    expect(activeCampaign(Date.parse("2026-12-08T00:00:00-03:00"))).toBeNull();
+  });
+  it("The Lion 15% (lo máximo que permite la marca)", () =>
+    expect(pct({ brandSlug: "the-lion-beauty", productName: "Adhesivo Lion Beauty", options: ["Odín", "3 g", null] })).toBe(15));
+  it("Love de Clione 15%, otras líneas Clione nada", () => {
+    expect(pct({ brandSlug: "clione", productName: "Adhesivo Clione Prime", options: ["Love (0,3-1 seg)", "3 g", null] })).toBe(15);
+    expect(pct({ brandSlug: "clione", productName: "Adhesivo Clione Prime", options: ["Master (2-3 seg)", "3 g", null] })).toBe(0);
+  });
+  it("Bálsamo Iconsign 15%, otros bálsamos nada", () => {
+    expect(pct({ brandSlug: "iconsign", productName: "Bálsamo para lifting Iconsign 8 g" })).toBe(15);
+    expect(pct({ brandSlug: "cherimoya", productName: "Bálsamo para lifting Cherimoya 5 g" })).toBe(0);
+  });
+  it("Bonder Lumi 20%, otros bonder nada", () => {
+    expect(pct({ brandSlug: "zaphiria", productName: "Bonder Zaphiria Lumi 15 ml", categorySlugs: ["primers-selladores"] })).toBe(20);
+    expect(pct({ brandSlug: "zaphiria", productName: "Bonder Zaphiria 20 ml", categorySlugs: ["primers-selladores"] })).toBe(0);
+  });
+  it("Lumi 3D única medida 20%", () =>
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas LUMI 3D 007 única medida curva D", categorySlugs: tecno })).toBe(20));
+  it("pestañas 10% (incluidas Lumi W mix y Nagaraku)", () => {
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas Zaphiria Lumi W 4D mix 0.07", categorySlugs: tecno })).toBe(10);
+    expect(pct({ brandSlug: "nagaraku", productName: "Pestañas Mix Nagaraku Premium curva D", categorySlugs: ["pestanas-mix", "extensiones-de-pestanas"] })).toBe(10);
+  });
+  it("cabezas y esponjas de práctica no son pestañas", () =>
+    expect(pct({ productName: "Cabeza de práctica para pestañas", categorySlugs: ["pestanas-de-practica", "extensiones-de-pestanas"] })).toBe(0));
+  it("otros productos sin promo (solo descuento por monto)", () =>
+    expect(pct({ brandSlug: "golle", productName: "Removedor Golle", categorySlugs: ["removedores"] })).toBe(0));
+  it("descuento por monto: 10% desde $60.000 y 15% desde $100.000", () => {
+    expect(cartTierPct(59999, CW)).toBe(0);
+    expect(cartTierPct(60000, CW)).toBe(10);
+    expect(cartTierPct(99999, CW)).toBe(10);
+    expect(cartTierPct(100000, CW)).toBe(15);
+    expect(nextCartTier(45000, CW)).toEqual({ missing: 15000, pct: 10 });
+    expect(nextCartTier(80000, CW)).toEqual({ missing: 20000, pct: 15 });
+    expect(nextCartTier(120000, CW)).toBeNull();
+    expect(cartTierPct(150000, Date.parse("2026-12-10T12:00:00-03:00"))).toBe(0);
   });
 });

@@ -1,25 +1,15 @@
 /**
- * Black Friday — viernes 27 y sábado 28 de noviembre de 2026 (hora de Mendoza).
+ * Campañas de descuento con fecha (Black Friday, Cyber Week…).
  *
- * Mientras dura, los productos en oferta se venden al precio de lista menos el %
- * de la promo, con cualquier medio de pago (no se suma al 10% de transferencia).
- * Fuera de esas fechas todo vuelve solo a la normalidad: no hay que tocar nada.
+ * Mientras una campaña está activa, los productos en oferta se venden al precio
+ * de lista menos el % de la promo, con cualquier medio de pago. Los descuentos
+ * NO se suman: a cada producto se le aplica el mayor entre el de la promo, el
+ * del monto de la compra (si la campaña lo tiene) y el del medio de pago.
+ * Fuera de las fechas todo vuelve solo a la normalidad: no hay que tocar nada.
  *
  * Funciones puras: se usan igual en el navegador (para mostrar) y en el
  * servidor (para cobrar).
  */
-
-export const BLACK_FRIDAY = {
-  name: "Black Friday",
-  starts: Date.parse("2026-11-27T00:00:00-03:00"),
-  ends: Date.parse("2026-11-29T00:00:00-03:00"), // hasta el sábado 28 a las 23:59
-  maxPct: 60,
-  datesLabel: "Solo viernes 27 y sábado 28 de noviembre",
-};
-
-export function blackFridayActive(now: number = Date.now()): boolean {
-  return now >= BLACK_FRIDAY.starts && now < BLACK_FRIDAY.ends;
-}
 
 /** Lo que hace falta saber de un producto/variante para decidir si está en oferta. */
 export interface PromoSubject {
@@ -31,69 +21,177 @@ export interface PromoSubject {
   options?: (string | null)[];
 }
 
-const norm = (s: string | null | undefined) =>
-  (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-
-const isUnica = (s: PromoSubject) =>
-  /\bunicas?\b/.test(norm(s.productName)) || s.categorySlugs.includes("medida-unica");
-const isLashes = (s: PromoSubject) =>
-  s.categorySlugs.includes("extensiones-de-pestanas") || norm(s.productName).startsWith("pestanas");
-
 interface PromoRule {
   pct: number;
   label: string;
   match: (s: PromoSubject) => boolean;
-  /** true si la oferta depende de la variante (ej. solo la línea Love) */
-  byVariant?: boolean;
 }
 
-/** Ofertas de Ivana. Gana la PRIMERA regla que coincide (por eso el orden importa). */
-export const PROMO_RULES: PromoRule[] = [
-  {
-    pct: 60,
-    label: "Pestañas tecnológicas Zaphiria medidas únicas, cajas chicas (no Lumi ni cajas grandes)",
-    // las Lumi NO entran en el 60% (solo las 3D Lumi únicas tienen 15%, regla de arriba)
-    // solo las cajas chicas: quedan afuera las Lumi (ninguna Lumi tiene descuento) y las cajas grandes
-    match: (s) =>
-      (s.brandSlug === "zaphiria" || /zaphiria/.test(norm(s.productName))) && // a veces se carga sin marca
-      isLashes(s) &&
-      isUnica(s) &&
-      !/\blumi\b/.test(norm(s.productName)) &&
-      !/\b(spike|spikes|spire|fan|wings?|espigas?)\b/.test(norm(s.productName)),
-  },
-  {
-    pct: 15,
-    label: "Adhesivo Lady Diana (The Lion)",
-    byVariant: true,
-    // puede cargarse como producto propio o como una "línea" del Adhesivo Lion Beauty
-    match: (s) => [s.productName, ...(s.options ?? [])].some((t) => /lady\s*diana/.test(norm(t))),
-  },
-  {
-    pct: 15,
-    label: "Súper Bonder de Gollee",
-    match: (s) => /super\s*bonder/.test(norm(s.productName)) && (s.brandSlug === "golle" || /goll?ee?/.test(norm(s.productName))),
-  },
-  {
-    pct: 15,
-    label: "Adhesivo Love de Clione",
-    byVariant: true,
-    match: (s) =>
-      (s.brandSlug === "clione" || /clione/.test(norm(s.productName))) &&
-      (/\blove\b/.test(norm(s.productName)) || (s.options ?? []).some((o) => /\blove\b/.test(norm(o)))),
-  },
-  {
-    pct: 10,
-    label: "Todo The Lion Beauty",
-    match: (s) => s.brandSlug === "the-lion-beauty",
-  },
-];
+/** Descuento por monto de compra: desde `min` pesos (precio de lista) se aplica `pct`. */
+export interface CartTier {
+  min: number;
+  pct: number;
+}
 
-/** % de Black Friday para una variante (0 si no está en oferta o no es la fecha). */
+export interface Campaign {
+  id: string;
+  name: string;
+  /** página con todas las ofertas */
+  path: string;
+  starts: number;
+  ends: number;
+  /** el mayor % de la campaña, para los titulares ("Hasta X% OFF") */
+  maxPct: number;
+  datesLabel: string;
+  /** frase corta para el cartel de las fichas, ej. "hasta el lunes 7" */
+  untilLabel: string;
+  /** resumen de las ofertas para el banner del inicio */
+  summary: string;
+  /** texto de la barra de anuncios de arriba */
+  announcement: string;
+  /** frases de la franja que se desliza en el inicio */
+  marquee: string[];
+  /** Gana la PRIMERA regla que coincide (por eso el orden importa). */
+  rules: PromoRule[];
+  /** productos que nunca tienen descuento en esta campaña */
+  excluded?: (s: PromoSubject) => boolean;
+  /** descuento por monto de compra, de mayor a menor */
+  tiers?: CartTier[];
+  /** grupos de la página de ofertas, de mayor a menor descuento */
+  groups: { pct: number; title: string; note: string }[];
+}
+
+const norm = (s: string | null | undefined) =>
+  (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const nameHas = (s: PromoSubject, re: RegExp) => re.test(norm(s.productName));
+const anyHas = (s: PromoSubject, re: RegExp) => [s.productName, ...(s.options ?? [])].some((t) => re.test(norm(t)));
+
+const isUnica = (s: PromoSubject) => nameHas(s, /\bunicas?\b/) || s.categorySlugs.includes("medida-unica");
+const isLashes = (s: PromoSubject) =>
+  s.categorySlugs.includes("extensiones-de-pestanas") || norm(s.productName).startsWith("pestanas");
+/** Cajas de pestañas para extensiones (no cabezas ni esponjas de práctica). */
+const isLashBox = (s: PromoSubject) =>
+  norm(s.productName).startsWith("pestanas") ||
+  ["volumen-tecnologico", "pestanas-mix", "medida-unica", "clasicas"].some((c) => s.categorySlugs.includes(c));
+const isLumiLashes = (s: PromoSubject) => isLashes(s) && nameHas(s, /\blumi\b/);
+const isClioneLove = (s: PromoSubject) =>
+  (s.brandSlug === "clione" || nameHas(s, /clione/)) && anyHas(s, /\blove\b/);
+
+export const BLACK_FRIDAY: Campaign = {
+  id: "black-friday",
+  name: "Black Friday",
+  path: "/black-friday",
+  starts: Date.parse("2026-11-27T00:00:00-03:00"),
+  ends: Date.parse("2026-11-29T00:00:00-03:00"), // hasta el sábado 28 a las 23:59
+  maxPct: 60,
+  datesLabel: "Solo viernes 27 y sábado 28 de noviembre",
+  untilLabel: "solo viernes 27 y sábado 28",
+  announcement: "Black Friday · hasta 60% OFF · solo viernes 27 y sábado 28",
+  marquee: ["Black Friday · hasta 60% OFF", "Solo viernes 27 y sábado 28", "Descuentos con cualquier medio de pago"],
+  summary:
+    "60% en pestañas tecnológicas Zaphiria medidas únicas · 15% en Love de Clione, Lady Diana y Súper Bonder Gollee · 10% en todo The Lion Beauty",
+  excluded: isLumiLashes, // ninguna pestaña Lumi tiene descuento
+  rules: [
+    {
+      pct: 60,
+      label: "Pestañas tecnológicas Zaphiria medidas únicas, cajas chicas",
+      match: (s) =>
+        (s.brandSlug === "zaphiria" || nameHas(s, /zaphiria/)) && // a veces se carga sin marca
+        isLashes(s) &&
+        isUnica(s) &&
+        !nameHas(s, /\b(spike|spikes|spire|fan|wings?|espigas?)\b/), // cajas grandes afuera
+    },
+    { pct: 15, label: "Adhesivo Lady Diana (The Lion)", match: (s) => anyHas(s, /lady\s*diana/) },
+    {
+      pct: 15,
+      label: "Súper Bonder de Gollee",
+      match: (s) => nameHas(s, /super\s*bonder/) && (s.brandSlug === "golle" || nameHas(s, /goll?ee?/)),
+    },
+    { pct: 15, label: "Adhesivo Love de Clione", match: isClioneLove },
+    { pct: 10, label: "Todo The Lion Beauty", match: (s) => s.brandSlug === "the-lion-beauty" },
+  ],
+  groups: [
+    { pct: 60, title: "60% OFF", note: "Pestañas tecnológicas Zaphiria medidas únicas, cajas chicas. Últimas unidades." },
+    { pct: 15, title: "15% OFF", note: "Adhesivo Love de Clione, Adhesivo Lady Diana y Súper Bonder de Gollee." },
+    { pct: 10, title: "10% OFF", note: "Todo The Lion Beauty." },
+  ],
+};
+
+/** Cyber Week — números aprobados por Ivana (2/12). The Lion permite hasta 15%. */
+export const CYBER_WEEK: Campaign = {
+  id: "cyber-week",
+  name: "Cyber Week",
+  path: "/cyber-week",
+  starts: Date.parse("2026-12-03T00:00:00-03:00"),
+  ends: Date.parse("2026-12-08T00:00:00-03:00"), // hasta el lunes 7 a las 23:59
+  maxPct: 20,
+  datesLabel: "Del jueves 3 al lunes 7 de diciembre",
+  untilLabel: "hasta el lunes 7",
+  announcement: "Cyber Week · hasta 20% OFF · 15% OFF comprando desde $100.000",
+  marquee: [
+    "Cyber Week · hasta 20% OFF",
+    "10% OFF desde $60.000",
+    "15% OFF desde $100.000",
+    "Del jueves 3 al lunes 7",
+  ],
+  summary:
+    "10% OFF comprando desde $60.000 y 15% OFF desde $100.000 · 15% en todo The Lion Beauty y Adhesivo Love de Clione · 10% en pestañas",
+  rules: [
+    {
+      pct: 20,
+      label: "Pestañas Zaphiria Lumi 3D medidas únicas",
+      match: (s) => isLumiLashes(s) && nameHas(s, /\b3d\b/) && isUnica(s),
+    },
+    { pct: 20, label: "Bonder Zaphiria Lumi", match: (s) => nameHas(s, /\bbonder\b/) && nameHas(s, /\blumi\b/) },
+    { pct: 15, label: "Adhesivo Love de Clione", match: isClioneLove },
+    {
+      pct: 15,
+      label: "Bálsamo Iconsign",
+      match: (s) => nameHas(s, /\bbalsamo\b/) && (s.brandSlug === "iconsign" || nameHas(s, /iconsi?n[gs]?/)),
+    },
+    { pct: 15, label: "Todo The Lion Beauty", match: (s) => s.brandSlug === "the-lion-beauty" },
+    { pct: 10, label: "Pestañas", match: isLashBox },
+  ],
+  tiers: [
+    { min: 100000, pct: 15 },
+    { min: 60000, pct: 10 },
+  ],
+  groups: [
+    { pct: 20, title: "20% OFF", note: "Pestañas Zaphiria Lumi 3D medidas únicas y Bonder Zaphiria Lumi." },
+    { pct: 15, title: "15% OFF", note: "Todo The Lion Beauty, Adhesivo Love de Clione y bálsamos Iconsign." },
+    { pct: 10, title: "10% OFF", note: "Pestañas para extensiones." },
+  ],
+};
+
+export const CAMPAIGNS: Campaign[] = [BLACK_FRIDAY, CYBER_WEEK];
+
+export function campaignActive(c: Campaign, now: number = Date.now()): boolean {
+  return now >= c.starts && now < c.ends;
+}
+
+/** La campaña vigente ahora (o null). */
+export function activeCampaign(now: number = Date.now()): Campaign | null {
+  return CAMPAIGNS.find((c) => campaignActive(c, now)) ?? null;
+}
+
+/** % de promo para una variante (0 si no está en oferta o no hay campaña vigente). */
 export function promoPctFor(subject: PromoSubject, now: number = Date.now()): number {
-  if (!blackFridayActive(now)) return 0;
-  // Ninguna pestaña Lumi tiene descuento (pedido de King)
-  if (isLashes(subject) && /\blumi\b/.test(norm(subject.productName))) return 0;
-  return PROMO_RULES.find((r) => r.match(subject))?.pct ?? 0;
+  const c = activeCampaign(now);
+  if (!c || c.excluded?.(subject)) return 0;
+  return c.rules.find((r) => r.match(subject))?.pct ?? 0;
+}
+
+/** % por monto de compra (subtotal a precio de lista). 0 si no corresponde. */
+export function cartTierPct(subtotalList: number, now: number = Date.now()): number {
+  const tiers = activeCampaign(now)?.tiers ?? [];
+  return tiers.find((t) => subtotalList >= t.min)?.pct ?? 0;
+}
+
+/** El próximo escalón del descuento por monto: cuánto falta y qué % da. */
+export function nextCartTier(subtotalList: number, now: number = Date.now()): { missing: number; pct: number } | null {
+  const tiers = [...(activeCampaign(now)?.tiers ?? [])].sort((a, b) => a.min - b.min);
+  const next = tiers.find((t) => subtotalList < t.min);
+  return next ? { missing: next.min - subtotalList, pct: next.pct } : null;
 }
 
 /** Slugs de una categoría y sus padres, a partir de la lista completa de categorías. */

@@ -2,21 +2,18 @@ import Link from "next/link";
 import { CartProvider } from "@/components/cart";
 import { AddedToast, AnnouncementBar, Header, WhatsAppFab } from "@/components/chrome";
 import { getSettings } from "@/lib/catalog";
-import { blackFridayActive, BLACK_FRIDAY } from "@/lib/promo";
+import { activeCampaign } from "@/lib/promo";
 
 export const revalidate = 60;
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSettings();
+  const campaign = activeCampaign();
   return (
         <CartProvider>
           <AnnouncementBar
-            text={
-              blackFridayActive()
-                ? `Black Friday · hasta ${BLACK_FRIDAY.maxPct}% OFF · solo viernes 27 y sábado 28`
-                : settings.announcement_text
-            }
-            href={blackFridayActive() ? "/black-friday" : undefined}
+            text={campaign ? campaign.announcement : settings.announcement_text}
+            href={campaign?.path}
           />
           <Header />
           <AddedToast />

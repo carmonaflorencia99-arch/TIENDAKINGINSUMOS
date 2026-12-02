@@ -11,7 +11,7 @@ import { adminClient } from "@/lib/supabase";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
 import { optionsLabel } from "@/lib/format";
 import { computeTotals, discountPctFor, linePrice, type PricedLine } from "@/lib/pricing";
-import { blackFridayActive, categorySlugsFor, promoPctFor } from "@/lib/promo";
+import { activeCampaign, cartTierPct, categorySlugsFor, promoPctFor } from "@/lib/promo";
 import type { PaymentRule, Category } from "@/lib/types";
 
 const Body = z
@@ -67,6 +67,10 @@ export async function POST(req: Request) {
   // Precios y stock desde la base
   const priced: (PricedLine & { name: string; options: string })[] = [];
   let hasPromo = false;
+  // Descuento por monto de compra (campaña vigente): sobre el subtotal a precio de lista
+  const subtotalList = [...qtyById].reduce((s, [id, q]) => s + (variantsRes.data.find((x) => x.id === id)?.price_list ?? 0) * q, 0);
+  const tierPct = cartTierPct(subtotalList);
+  if (tierPct > 0) hasPromo = true;
   for (const [variantId, qty] of qtyById) {
     const v = variantsRes.data.find((x) => x.id === variantId);
     if (!v || !v.active || v.product?.status !== "active")
@@ -79,7 +83,8 @@ export async function POST(req: Request) {
           : `"${v.product.name}${options ? ` ${options}` : ""}" está sin stock.`,
       );
     const pct = discountPctFor(rule, v.product.category_id, categories);
-    // Black Friday: % sobre precio de lista, con cualquier medio de pago (no se suma)
+    // Campaña (Black Friday, Cyber Week…): % sobre precio de lista, con cualquier medio de pago.
+    // No se suman: gana el mayor entre promo del producto, monto de compra y medio de pago.
     const promoPct = promoPctFor({
       productName: v.product.name,
       brandSlug: v.product.brand?.slug ?? null,
@@ -91,7 +96,7 @@ export async function POST(req: Request) {
       variantId,
       qty,
       unitListPrice: v.price_list,
-      unitPrice: linePrice(v.price_list, pct, promoPct, v.price_override),
+      unitPrice: linePrice(v.price_list, pct, Math.max(promoPct, tierPct), v.price_override),
       name: v.product.name,
       options,
     });
@@ -145,7 +150,7 @@ export async function POST(req: Request) {
     total: totals.total,
     discount: totals.discount,
     payment: body.payment,
-    promo: hasPromo && blackFridayActive(),
+    promo: hasPromo ? activeCampaign()?.name : undefined,
     address: fullAddress,
     notes: body.notes || null,
     items: priced.map((p) => ({ name: p.name, options: p.options || null, qty: p.qty })),

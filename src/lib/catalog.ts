@@ -64,6 +64,15 @@ export async function getProduct(slug: string): Promise<Product | null> {
 }
 
 /**
+ * En las grillas y búsquedas solo se muestran productos con stock (pedido de
+ * King: los carteles de "sin stock" no quedan lindos). La ficha sigue
+ * abriendo por link directo, y vuelve a aparecer sola cuando se carga stock.
+ */
+export function inStock(p: Product): boolean {
+  return p.variants.some((v) => !v.track_stock || v.stock > 0);
+}
+
+/**
  * Orden de las grillas: destacados y más vendidos primero, después por
  * subcategoría (su orden) y por último en el orden del catálogo (id).
  */
@@ -83,7 +92,7 @@ export async function getProductsInCategory(categoryIds: number[]): Promise<Prod
     .select(PRODUCT_SELECT)
     .in("category_id", categoryIds);
   if (error) throw error;
-  return data.map(normalize).sort(shelfOrder);
+  return data.map(normalize).filter(inStock).sort(shelfOrder);
 }
 
 export async function getProductsByBrand(brandId: number): Promise<Product[]> {
@@ -92,7 +101,7 @@ export async function getProductsByBrand(brandId: number): Promise<Product[]> {
     .select(PRODUCT_SELECT)
     .eq("brand_id", brandId);
   if (error) throw error;
-  return data.map(normalize).sort(shelfOrder);
+  return data.map(normalize).filter(inStock).sort(shelfOrder);
 }
 
 export async function getHighlighted(): Promise<Product[]> {
@@ -102,14 +111,14 @@ export async function getHighlighted(): Promise<Product[]> {
     .or("featured.eq.true,best_seller.eq.true")
     .limit(12);
   if (error) throw error;
-  return data.map(normalize);
+  return data.map(normalize).filter(inStock);
 }
 
 /** Todo el catálogo activo (para la página de Black Friday). */
 export async function getAllProducts(): Promise<Product[]> {
   const { data, error } = await publicClient().from("products").select(PRODUCT_SELECT).limit(2000);
   if (error) throw error;
-  return data.map(normalize).sort(shelfOrder);
+  return data.map(normalize).filter(inStock).sort(shelfOrder);
 }
 
 export async function searchProducts(q: string): Promise<Product[]> {
@@ -121,7 +130,7 @@ export async function searchProducts(q: string): Promise<Product[]> {
     .ilike("name", `%${term}%`)
     .limit(40);
   if (error) throw error;
-  return data.map(normalize);
+  return data.map(normalize).filter(inStock);
 }
 
 /** Variantes con su producto, para el carrito y el checkout. */

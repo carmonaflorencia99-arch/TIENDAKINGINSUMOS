@@ -4,6 +4,7 @@
  *  - VariantPicker: productos simples o con 1-3 opciones (presentación, color…)
  *  - QuickAddMatrix: pestañas. Curva → grosor → y se suman varios largos de una vez.
  */
+import { activeCampaign } from "@/lib/promo";
 import { useMemo, useState } from "react";
 import { useCart } from "./cart";
 import { money, optionsLabel } from "@/lib/format";
@@ -30,7 +31,7 @@ function toLine(p: Product, v: Variant, qty: number, prices: VariantPrices): Car
   };
 }
 
-/** Precio por unidad a mostrar en botones y totales: el de Black Friday si hay. */
+/** Precio por unidad a mostrar en botones y totales: el de la promo si hay. */
 const shownPrice = (v: Variant, prices: VariantPrices) => prices[v.id]?.promo ?? v.price_list;
 
 const maxFor = (v: Variant) => (v.track_stock ? Math.max(v.stock, 0) : 99);
@@ -90,13 +91,13 @@ function PriceLines({ p }: { p: VariantPrices[number] | undefined }) {
     return (
       <div className="space-y-1.5">
         <p className="inline-block bg-ink px-2.5 py-1 text-[11px] font-medium uppercase tracking-[2px] text-paper">
-          Black Friday <span className="text-gold">−{p.promoPct}%</span>
+          {activeCampaign()?.name ?? "Oferta"} <span className="text-gold">−{p.promoPct}%</span>
         </p>
         <p className="flex items-baseline gap-3">
           <span className="text-2xl font-bold text-ok">{money(p.promo)}</span>
           <span className="text-base text-mute line-through">{money(p.list)}</span>
         </p>
-        <p className="text-sm text-mute">Con cualquier medio de pago · solo viernes 27 y sábado 28</p>
+        <p className="text-sm text-mute">Con cualquier medio de pago{activeCampaign() ? ` · ${activeCampaign()!.untilLabel}` : ""}</p>
       </div>
     );
   return (

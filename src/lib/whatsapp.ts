@@ -15,8 +15,8 @@ export interface WhatsappOrder {
   discount: number;
   /** "transfer" = transferencia con 10% OFF · "card" = tarjeta con link de pago o QR */
   payment: "transfer" | "card";
-  /** true si el pedido tiene productos con precio de Black Friday */
-  promo?: boolean;
+  /** nombre de la campaña (ej. "Cyber Week") si el pedido tiene precios de promo */
+  promo?: string;
   items: { name: string; options: string | null; qty: number }[];
   address?: string | null;
   notes?: string | null;
@@ -31,7 +31,7 @@ export function orderMessage(o: WhatsappOrder): string {
     o.payment === "card"
       ? `Pago: tarjeta (link de pago o QR)`
       : `Pago: transferencia${o.discount > 0 && !o.promo ? " (10% OFF)" : ""}`,
-    ...(o.promo ? ["Incluye precios de *Black Friday*"] : []),
+    ...(o.promo ? [`Incluye precios de *${o.promo}*`] : []),
     `Total: *${money(o.total)}*`,
     `Envío a: ${o.address ?? "—"}`,
   ];
