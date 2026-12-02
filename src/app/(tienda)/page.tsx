@@ -31,7 +31,7 @@ export default async function Home() {
             <span className="eyebrow text-paper/60">
               <span className="text-gold">✦</span> {campaign.datesLabel} <span className="text-gold">✦</span>
             </span>
-            <span className="text-[44px] font-light uppercase leading-none tracking-[6px] md:text-[72px]">{campaign.name}</span>
+            <span data-text={campaign.name} className="campaign-title text-[44px] font-light uppercase leading-none tracking-[6px] md:text-[72px]">{campaign.name}</span>
             <span className="text-[20px] font-normal uppercase tracking-[4px] md:text-[26px]">
               Hasta <span className="text-gold">{campaign.maxPct}% OFF</span>
             </span>

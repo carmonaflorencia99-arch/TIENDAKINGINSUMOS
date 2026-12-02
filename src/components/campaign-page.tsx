@@ -21,7 +21,9 @@ export async function CampaignPage({ campaign }: { campaign: Campaign }) {
         <p className="eyebrow text-paper/60">
           <span className="text-gold">✦</span> {campaign.datesLabel} <span className="text-gold">✦</span>
         </p>
-        <h1 className="mt-4 text-[44px] font-light uppercase leading-none tracking-[6px] md:text-[72px]">{campaign.name}</h1>
+        <h1 className="mt-4 text-[44px] font-light uppercase leading-none tracking-[6px] md:text-[72px]">
+          <span data-text={campaign.name} className="campaign-title">{campaign.name}</span>
+        </h1>
         <p className="mt-4 text-[22px] font-normal uppercase tracking-[4px] md:text-[28px]">
           Hasta <span className="text-gold">{campaign.maxPct}% OFF</span>
         </p>
