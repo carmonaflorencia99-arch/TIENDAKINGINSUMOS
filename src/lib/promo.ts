@@ -69,10 +69,6 @@ const anyHas = (s: PromoSubject, re: RegExp) => [s.productName, ...(s.options ??
 const isUnica = (s: PromoSubject) => nameHas(s, /\bunicas?\b/) || s.categorySlugs.includes("medida-unica");
 const isLashes = (s: PromoSubject) =>
   s.categorySlugs.includes("extensiones-de-pestanas") || norm(s.productName).startsWith("pestanas");
-/** Cajas de pestañas para extensiones (no cabezas ni esponjas de práctica). */
-const isLashBox = (s: PromoSubject) =>
-  norm(s.productName).startsWith("pestanas") ||
-  ["volumen-tecnologico", "pestanas-mix", "medida-unica", "clasicas"].some((c) => s.categorySlugs.includes(c));
 const isLumiLashes = (s: PromoSubject) => isLashes(s) && nameHas(s, /\blumi\b/);
 const isClioneLove = (s: PromoSubject) =>
   (s.brandSlug === "clione" || nameHas(s, /clione/)) && anyHas(s, /\blove\b/);
@@ -135,7 +131,7 @@ export const CYBER_WEEK: Campaign = {
     "Del jueves 3 al lunes 7",
   ],
   summary:
-    "10% OFF comprando desde $60.000 y 15% OFF desde $100.000 · 15% en todo The Lion Beauty y Adhesivo Love de Clione · 10% en pestañas",
+    "10% OFF comprando desde $60.000 y 15% OFF desde $100.000 · 15% en todo The Lion Beauty y Adhesivo Love de Clione · 10% en pestañas Lumi 3D",
   rules: [
     {
       pct: 20,
@@ -150,7 +146,8 @@ export const CYBER_WEEK: Campaign = {
       match: (s) => nameHas(s, /\bbalsamo\b/) && (s.brandSlug === "iconsign" || nameHas(s, /iconsi?n[gs]?/)),
     },
     { pct: 15, label: "Todo The Lion Beauty", match: (s) => s.brandSlug === "the-lion-beauty" },
-    { pct: 10, label: "Pestañas", match: isLashBox },
+    // el resto de las Lumi 3D (mix, etc.); las demás pestañas NO tienen descuento
+    { pct: 10, label: "Pestañas Zaphiria Lumi 3D", match: (s) => isLumiLashes(s) && nameHas(s, /\b3d\b/) },
   ],
   tiers: [
     { min: 100000, pct: 15 },
@@ -159,7 +156,7 @@ export const CYBER_WEEK: Campaign = {
   groups: [
     { pct: 20, title: "20% OFF", note: "Pestañas Zaphiria Lumi 3D medidas únicas y Bonder Zaphiria Lumi." },
     { pct: 15, title: "15% OFF", note: "Todo The Lion Beauty, Adhesivo Love de Clione y bálsamos Iconsign." },
-    { pct: 10, title: "10% OFF", note: "Pestañas para extensiones." },
+    { pct: 10, title: "10% OFF", note: "Pestañas Zaphiria Lumi 3D." },
   ],
 };
 

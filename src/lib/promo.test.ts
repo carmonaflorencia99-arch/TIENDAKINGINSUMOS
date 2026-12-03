@@ -91,9 +91,11 @@ describe("Cyber Week (3 al 7 de diciembre)", () => {
   });
   it("Lumi 3D única medida 20%", () =>
     expect(pct({ brandSlug: "zaphiria", productName: "Pestañas LUMI 3D 007 única medida curva D", categorySlugs: tecno })).toBe(20));
-  it("pestañas 10% (incluidas Lumi W mix y Nagaraku)", () => {
-    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas Zaphiria Lumi W 4D mix 0.07", categorySlugs: tecno })).toBe(10);
-    expect(pct({ brandSlug: "nagaraku", productName: "Pestañas Mix Nagaraku Premium curva D", categorySlugs: ["pestanas-mix", "extensiones-de-pestanas"] })).toBe(10);
+  it("10% solo en las Lumi 3D; las demás pestañas sin promo", () => {
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas Zaphiria Lumi 3D mix 0.07", categorySlugs: tecno })).toBe(10);
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas Zaphiria Lumi W 4D mix 0.07", categorySlugs: tecno })).toBe(0);
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas Zaphiria W 0.07 D única medida", categorySlugs: tecno })).toBe(0);
+    expect(pct({ brandSlug: "nagaraku", productName: "Pestañas Mix Nagaraku Premium curva D", categorySlugs: ["pestanas-mix", "extensiones-de-pestanas"] })).toBe(0);
   });
   it("cabezas y esponjas de práctica no son pestañas", () =>
     expect(pct({ productName: "Cabeza de práctica para pestañas", categorySlugs: ["pestanas-de-practica", "extensiones-de-pestanas"] })).toBe(0));
