@@ -160,18 +160,18 @@ export const CYBER_WEEK: Campaign = {
   ],
 };
 
-/** Christmas Sale — pedido de Ivana (22/12): solo el miércoles 23. */
+/** Christmas Sale — pedido de Ivana (22/12): del miércoles 23 hasta fin de año. */
 export const CHRISTMAS_SALE: Campaign = {
   id: "christmas-sale",
   name: "Christmas Sale",
   path: "/christmas-sale",
   starts: Date.parse("2026-12-23T00:00:00-03:00"),
-  ends: Date.parse("2026-12-24T00:00:00-03:00"), // solo el miércoles 23, hasta las 23:59
+  ends: Date.parse("2027-01-01T00:00:00-03:00"), // hasta el miércoles 31 a las 23:59
   maxPct: 15,
-  datesLabel: "Solo el miércoles 23 de diciembre",
-  untilLabel: "solo hoy, miércoles 23",
-  announcement: "Christmas Sale · 15% OFF en adhesivos y Melania · solo miércoles 23",
-  marquee: ["Christmas Sale · 15% OFF", "Solo miércoles 23", "Descuentos con cualquier medio de pago"],
+  datesLabel: "Del miércoles 23 al miércoles 31 de diciembre",
+  untilLabel: "hasta el 31 de diciembre",
+  announcement: "Christmas Sale · 15% OFF en adhesivos y Melania · hasta el 31 de diciembre",
+  marquee: ["Christmas Sale · 15% OFF", "Hasta el 31 de diciembre", "Descuentos con cualquier medio de pago"],
   summary: "15% en Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania",
   rules: [
     { pct: 15, label: "Adhesivo Love de Clione", match: isClioneLove },

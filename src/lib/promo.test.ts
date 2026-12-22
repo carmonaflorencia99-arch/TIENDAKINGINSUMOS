@@ -113,14 +113,14 @@ describe("Cyber Week (3 al 7 de diciembre)", () => {
   });
 });
 
-describe("Christmas Sale (solo miércoles 23)", () => {
+describe("Christmas Sale (23 al 31 de diciembre)", () => {
   const XM = Date.parse("2026-12-23T15:00:00-03:00");
   const pct = (o: Partial<PromoSubject>) => promoPctFor(s(o), XM);
   it("fechas", () => {
     expect(activeCampaign(Date.parse("2026-12-22T23:59:00-03:00"))).toBeNull();
     expect(activeCampaign(Date.parse("2026-12-23T00:00:00-03:00"))?.id).toBe("christmas-sale");
-    expect(activeCampaign(Date.parse("2026-12-23T23:59:00-03:00"))?.id).toBe("christmas-sale");
-    expect(activeCampaign(Date.parse("2026-12-24T00:00:00-03:00"))).toBeNull();
+    expect(activeCampaign(Date.parse("2026-12-31T23:59:00-03:00"))?.id).toBe("christmas-sale");
+    expect(activeCampaign(Date.parse("2027-01-01T00:00:00-03:00"))).toBeNull();
   });
   it("Love de Clione 15%, otras líneas nada", () => {
     expect(pct({ brandSlug: "clione", productName: "Adhesivo Clione Prime", options: ["Love (0,3-1 seg)", "3 g", null] })).toBe(15);
