@@ -112,3 +112,35 @@ describe("Cyber Week (3 al 7 de diciembre)", () => {
     expect(cartTierPct(150000, Date.parse("2026-12-10T12:00:00-03:00"))).toBe(0);
   });
 });
+
+describe("Christmas Sale (solo miércoles 23)", () => {
+  const XM = Date.parse("2026-12-23T15:00:00-03:00");
+  const pct = (o: Partial<PromoSubject>) => promoPctFor(s(o), XM);
+  it("fechas", () => {
+    expect(activeCampaign(Date.parse("2026-12-22T23:59:00-03:00"))).toBeNull();
+    expect(activeCampaign(Date.parse("2026-12-23T00:00:00-03:00"))?.id).toBe("christmas-sale");
+    expect(activeCampaign(Date.parse("2026-12-23T23:59:00-03:00"))?.id).toBe("christmas-sale");
+    expect(activeCampaign(Date.parse("2026-12-24T00:00:00-03:00"))).toBeNull();
+  });
+  it("Love de Clione 15%, otras líneas nada", () => {
+    expect(pct({ brandSlug: "clione", productName: "Adhesivo Clione Prime", options: ["Love (0,3-1 seg)", "3 g", null] })).toBe(15);
+    expect(pct({ brandSlug: "clione", productName: "Adhesivo Clione Prime", options: ["Master (2-3 seg)", "3 g", null] })).toBe(0);
+  });
+  it("Lady Diana 15%, el resto de The Lion nada", () => {
+    expect(pct({ brandSlug: "the-lion-beauty", productName: "Adhesivo Lion Beauty", options: ["Lady Diana", "5 g", null] })).toBe(15);
+    expect(pct({ brandSlug: "the-lion-beauty", productName: "Adhesivo Lion Beauty", options: ["Odín", "3 g", null] })).toBe(0);
+  });
+  it("adhesivos Abruxlashes 15%, bonder/booster nada", () => {
+    expect(pct({ brandSlug: "abruxlashes", productName: "Adhesivo Abruxlashes 5 g", categorySlugs: ["adhesivos"], options: ["Furia (0,5 seg)", null, null] })).toBe(15);
+    expect(pct({ brandSlug: "abruxlashes", productName: "Magic Bonder Abruxlashes", categorySlugs: ["primers-selladores"] })).toBe(0);
+  });
+  it("todo Melania 15%", () => {
+    expect(pct({ brandSlug: "melania", productName: "Pro Lash Botox Melania 15 g", categorySlugs: ["nutricion-botox"] })).toBe(15);
+    expect(pct({ brandSlug: "melania", productName: "Paso 1 y 2 Melania 10 ml", categorySlugs: ["nutricion-botox"] })).toBe(15);
+  });
+  it("pestañas y otros productos sin promo", () => {
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas LUMI 3D 007 única medida curva D", categorySlugs: ["volumen-tecnologico"] })).toBe(0);
+    expect(pct({ brandSlug: "lomansa", productName: "Adhesivo Lomansa", categorySlugs: ["adhesivos"] })).toBe(0);
+    expect(cartTierPct(150000, XM)).toBe(0);
+  });
+});

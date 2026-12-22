@@ -160,7 +160,41 @@ export const CYBER_WEEK: Campaign = {
   ],
 };
 
-export const CAMPAIGNS: Campaign[] = [BLACK_FRIDAY, CYBER_WEEK];
+/** Christmas Sale — pedido de Ivana (22/12): solo el miércoles 23. */
+export const CHRISTMAS_SALE: Campaign = {
+  id: "christmas-sale",
+  name: "Christmas Sale",
+  path: "/christmas-sale",
+  starts: Date.parse("2026-12-23T00:00:00-03:00"),
+  ends: Date.parse("2026-12-24T00:00:00-03:00"), // solo el miércoles 23, hasta las 23:59
+  maxPct: 15,
+  datesLabel: "Solo el miércoles 23 de diciembre",
+  untilLabel: "solo hoy, miércoles 23",
+  announcement: "Christmas Sale · 15% OFF en adhesivos y Melania · solo miércoles 23",
+  marquee: ["Christmas Sale · 15% OFF", "Solo miércoles 23", "Descuentos con cualquier medio de pago"],
+  summary: "15% en Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania",
+  rules: [
+    { pct: 15, label: "Adhesivo Love de Clione", match: isClioneLove },
+    { pct: 15, label: "Adhesivo Lady Diana (The Lion)", match: (s) => anyHas(s, /lady\s*diana/) },
+    {
+      pct: 15,
+      label: "Adhesivos Abruxlashes",
+      match: (s) =>
+        (s.brandSlug === "abruxlashes" || nameHas(s, /abrux/)) &&
+        (s.categorySlugs.includes("adhesivos") || nameHas(s, /\badhesivos?\b/)),
+    },
+    { pct: 15, label: "Todo Melania", match: (s) => s.brandSlug === "melania" || nameHas(s, /\bmelania\b/) },
+  ],
+  groups: [
+    {
+      pct: 15,
+      title: "15% OFF",
+      note: "Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania.",
+    },
+  ],
+};
+
+export const CAMPAIGNS: Campaign[] = [BLACK_FRIDAY, CYBER_WEEK, CHRISTMAS_SALE];
 
 /** Horas antes del inicio en que se muestra la cuenta regresiva ("arranca en…"). */
 export const TEASER_HOURS = 48;
