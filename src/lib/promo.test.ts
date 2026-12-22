@@ -138,8 +138,13 @@ describe("Christmas Sale (23 al 31 de diciembre)", () => {
     expect(pct({ brandSlug: "melania", productName: "Pro Lash Botox Melania 15 g", categorySlugs: ["nutricion-botox"] })).toBe(15);
     expect(pct({ brandSlug: "melania", productName: "Paso 1 y 2 Melania 10 ml", categorySlugs: ["nutricion-botox"] })).toBe(15);
   });
-  it("pestañas y otros productos sin promo", () => {
-    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas LUMI 3D 007 única medida curva D", categorySlugs: ["volumen-tecnologico"] })).toBe(0);
+  it("Lumi 3D medidas únicas 15%; Lumi 3D mix y Lumi W nada", () => {
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas LUMI 3D 007 única medida curva D", categorySlugs: ["volumen-tecnologico"] })).toBe(15);
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas Zaphiria Lumi 3D mix 0.07", categorySlugs: ["volumen-tecnologico"] })).toBe(0);
+    expect(pct({ brandSlug: "zaphiria", productName: "Pestañas LUMI 4D 007 única medida curva D", categorySlugs: ["medida-unica"] })).toBe(0);
+  });
+  it("otras pestañas y otros productos sin promo", () => {
+    expect(pct({ brandSlug: "nagaraku", productName: "Pestañas Nagaraku única medida curva D", categorySlugs: ["medida-unica"] })).toBe(0);
     expect(pct({ brandSlug: "lomansa", productName: "Adhesivo Lomansa", categorySlugs: ["adhesivos"] })).toBe(0);
     expect(cartTierPct(150000, XM)).toBe(0);
   });

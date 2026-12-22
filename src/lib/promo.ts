@@ -170,9 +170,9 @@ export const CHRISTMAS_SALE: Campaign = {
   maxPct: 15,
   datesLabel: "Del miércoles 23 al miércoles 31 de diciembre",
   untilLabel: "hasta el 31 de diciembre",
-  announcement: "Christmas Sale · 15% OFF en adhesivos y Melania · hasta el 31 de diciembre",
+  announcement: "Christmas Sale · 15% OFF en Lumi 3D, adhesivos y Melania · hasta el 31 de diciembre",
   marquee: ["Christmas Sale · 15% OFF", "Hasta el 31 de diciembre", "Descuentos con cualquier medio de pago"],
-  summary: "15% en Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania",
+  summary: "15% en pestañas Zaphiria Lumi 3D medidas únicas, Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania",
   rules: [
     { pct: 15, label: "Adhesivo Love de Clione", match: isClioneLove },
     { pct: 15, label: "Adhesivo Lady Diana (The Lion)", match: (s) => anyHas(s, /lady\s*diana/) },
@@ -183,13 +183,17 @@ export const CHRISTMAS_SALE: Campaign = {
         (s.brandSlug === "abruxlashes" || nameHas(s, /abrux/)) &&
         (s.categorySlugs.includes("adhesivos") || nameHas(s, /\badhesivos?\b/)),
     },
-    { pct: 15, label: "Todo Melania", match: (s) => s.brandSlug === "melania" || nameHas(s, /\bmelania\b/) },
+    { pct: 15, label: "Todo Melania", match: (s) => s.brandSlug === "melania" || nameHas(s, /\bmelania\b/) },    {
+      pct: 15,
+      label: "Pestañas Zaphiria Lumi 3D medidas únicas",
+      match: (s) => isLumiLashes(s) && nameHas(s, /\b3d\b/) && isUnica(s),
+    },
   ],
   groups: [
     {
       pct: 15,
       title: "15% OFF",
-      note: "Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania.",
+      note: "Pestañas Zaphiria Lumi 3D medidas únicas, Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania.",
     },
   ],
 };
