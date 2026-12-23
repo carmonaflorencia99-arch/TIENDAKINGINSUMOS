@@ -170,12 +170,13 @@ export const CHRISTMAS_SALE: Campaign = {
   maxPct: 15,
   datesLabel: "Del miércoles 23 al miércoles 31 de diciembre",
   untilLabel: "hasta el 31 de diciembre",
-  announcement: "Christmas Sale · 15% OFF en Lumi 3D, adhesivos y Melania · hasta el 31 de diciembre",
+  announcement: "Christmas Sale · 15% OFF en The Lion, Melania, Lumi 3D y más · hasta el 31 de diciembre",
   marquee: ["Christmas Sale · 15% OFF", "Hasta el 31 de diciembre", "Descuentos con cualquier medio de pago"],
-  summary: "15% en pestañas Zaphiria Lumi 3D medidas únicas, Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania",
+  summary: "15% en todo The Lion Beauty, Lady's Eye y Melania · Lumi 3D medidas únicas · Adhesivo Love de Clione y adhesivos Abruxlashes",
   rules: [
     { pct: 15, label: "Adhesivo Love de Clione", match: isClioneLove },
-    { pct: 15, label: "Adhesivo Lady Diana (The Lion)", match: (s) => anyHas(s, /lady\s*diana/) },
+    { pct: 15, label: "Todo The Lion Beauty", match: (s) => s.brandSlug === "the-lion-beauty" || anyHas(s, /lady\s*diana/) },
+    { pct: 15, label: "Todo Lady's Eye", match: (s) => anyHas(s, /lady'?\s*s?\s*eye/) },
     {
       pct: 15,
       label: "Adhesivos Abruxlashes",
@@ -193,7 +194,7 @@ export const CHRISTMAS_SALE: Campaign = {
     {
       pct: 15,
       title: "15% OFF",
-      note: "Pestañas Zaphiria Lumi 3D medidas únicas, Adhesivo Love de Clione, Adhesivo Lady Diana, adhesivos Abruxlashes y todo Melania.",
+      note: "Todo The Lion Beauty, Lady's Eye y Melania, pestañas Zaphiria Lumi 3D medidas únicas, Adhesivo Love de Clione y adhesivos Abruxlashes.",
     },
   ],
 };

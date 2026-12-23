@@ -126,9 +126,14 @@ describe("Christmas Sale (23 al 31 de diciembre)", () => {
     expect(pct({ brandSlug: "clione", productName: "Adhesivo Clione Prime", options: ["Love (0,3-1 seg)", "3 g", null] })).toBe(15);
     expect(pct({ brandSlug: "clione", productName: "Adhesivo Clione Prime", options: ["Master (2-3 seg)", "3 g", null] })).toBe(0);
   });
-  it("Lady Diana 15%, el resto de The Lion nada", () => {
+  it("todo The Lion 15% (Lady Diana incluido)", () => {
     expect(pct({ brandSlug: "the-lion-beauty", productName: "Adhesivo Lion Beauty", options: ["Lady Diana", "5 g", null] })).toBe(15);
-    expect(pct({ brandSlug: "the-lion-beauty", productName: "Adhesivo Lion Beauty", options: ["Odín", "3 g", null] })).toBe(0);
+    expect(pct({ brandSlug: "the-lion-beauty", productName: "Adhesivo Lion Beauty", options: ["Odín", "3 g", null] })).toBe(15);
+    expect(pct({ brandSlug: "the-lion-beauty", productName: "Kit de lifting Lion Beauty" })).toBe(15);
+  });
+  it("todo Lady's Eye 15% (cargado sin marca)", () => {
+    expect(pct({ productName: "Nutrición Lady's Eye monodosis", categorySlugs: ["nutricion-botox"] })).toBe(15);
+    expect(pct({ productName: "Paso 1 y 2 lifting Lady's Eye", categorySlugs: ["nutricion-botox"] })).toBe(15);
   });
   it("adhesivos Abruxlashes 15%, bonder/booster nada", () => {
     expect(pct({ brandSlug: "abruxlashes", productName: "Adhesivo Abruxlashes 5 g", categorySlugs: ["adhesivos"], options: ["Furia (0,5 seg)", null, null] })).toBe(15);
